@@ -36,13 +36,6 @@ export const createApp = (): Express => {
     res.status(200).json({ status: "ok", service: "plantpal-server" });
   });
 
-  app.get("/api/health", (_req: Request, res: Response) => {
-    res.status(200).json({
-      status: "healthy",
-      timestamp: new Date().toISOString(),
-      aiMockMode: process.env.AI_MOCK_MODE === "true" || !process.env.GROQ_API_KEY,
-    });
-  });
 
   app.use("/api/plants", plantRoutes);
   app.use("/api/ai", aiRoutes);
