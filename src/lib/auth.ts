@@ -59,6 +59,21 @@ export const auth = betterAuth({
     crossSubDomainCookies: {
       enabled: false,
     },
+    /**
+     * In production the frontend (Vercel) and backend (Render) live on
+     * different domains, so cookies MUST be SameSite=None; Secure.
+     * In local development (http) we fall back to Lax so the browser
+     * still accepts them.
+     */
+    cookiePrefix: "plantpal",
+    cookies: {
+      session_token: {
+        attributes: {
+          sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+          secure: process.env.NODE_ENV === "production",
+        },
+      },
+    },
   },
 });
 

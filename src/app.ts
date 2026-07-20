@@ -12,9 +12,23 @@ import plantRoutes from "./routes/plant.routes";
 export const createApp = (): Express => {
   const app = express();
 
+  // Support a comma-separated list of allowed origins so you can whitelist
+  // both the Vercel production URL and preview URLs without redeploying.
+  // Example: CLIENT_URL=https://plantpal.vercel.app,http://localhost:3000
+  const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:3000")
+    .split(",")
+    .map((o) => o.trim());
+
   app.use(
     cors({
-      origin: process.env.CLIENT_URL || "http://localhost:3000",
+      origin: (origin, callback) => {
+        // Allow requests with no origin (e.g., server-to-server, curl)
+        if (!origin || allowedOrigins.includes(origin)) {
+          callback(null, true);
+        } else {
+          callback(new Error(`CORS: origin ${origin} not allowed`));
+        }
+      },
       credentials: true,
     })
   );
