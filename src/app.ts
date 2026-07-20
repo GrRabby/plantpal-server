@@ -12,6 +12,14 @@ import plantRoutes from "./routes/plant.routes";
 export const createApp = (): Express => {
   const app = express();
 
+  // Render (and most PaaS hosts) terminate TLS at a reverse proxy and
+  // forward plain HTTP internally. Without this, Express sees the request
+  // as "http", which can cause Secure-flagged cookies (required for the
+  // cross-domain OAuth state cookie — see lib/auth.ts) to behave
+  // incorrectly. This must be safe here since Render's proxy sets
+  // X-Forwarded-* headers on every request reaching this process.
+  app.set("trust proxy", 1);
+
   // Support a comma-separated list of allowed origins so you can whitelist
   // both the Vercel production URL and preview URLs without redeploying.
   // Example: CLIENT_URL=https://plantpal.vercel.app,http://localhost:3000

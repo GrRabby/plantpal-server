@@ -61,18 +61,17 @@ export const auth = betterAuth({
     },
     /**
      * In production the frontend (Vercel) and backend (Render) live on
-     * different domains, so cookies MUST be SameSite=None; Secure.
+     * different domains, so EVERY better-auth cookie — including the
+     * short-lived OAuth "state" cookie used only during the Google
+     * sign-in round trip — must be SameSite=None; Secure, or the browser
+     * won't send it back on the callback and you get `state_mismatch`.
      * In local development (http) we fall back to Lax so the browser
-     * still accepts them.
+     * still accepts them (Secure cookies are rejected over plain http).
      */
     cookiePrefix: "plantpal",
-    cookies: {
-      session_token: {
-        attributes: {
-          sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-          secure: process.env.NODE_ENV === "production",
-        },
-      },
+    defaultCookieAttributes: {
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+      secure: process.env.NODE_ENV === "production",
     },
   },
 });
